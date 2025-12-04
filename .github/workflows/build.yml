@@ -38,6 +38,15 @@ jobs:
         ./scripts/feeds update -a
         ./scripts/feeds install -a
 
+    - name: Check device definition
+      run: |
+        cd openwrt
+        echo "=== Checking LT400E device definition ==="
+        find . -name "*.dts" | xargs grep -l "lt400e" 2>/dev/null || true
+        find target/linux/ramips -name "*.mk" | xargs grep -l "lt400e" 2>/dev/null || true
+        echo "=== Device tree files ==="
+        ls -la target/linux/ramips/dts/ 2>/dev/null | grep -i cudy || true
+
     - name: Configure build
       run: |
         cd openwrt
@@ -46,6 +55,10 @@ jobs:
         CONFIG_TARGET_ramips=y
         CONFIG_TARGET_ramips_mt76x8=y
         CONFIG_TARGET_ramips_mt76x8_DEVICE_cudy_lt400e-v1=y
+
+        # Build sysupgrade image
+        CONFIG_TARGET_ROOTFS_INITRAMFS=y
+        CONFIG_TARGET_ROOTFS_SQUASHFS=y
 
         # USB support (required for internal modem)
         CONFIG_PACKAGE_kmod-usb-core=y
@@ -124,10 +137,16 @@ jobs:
       id: find_firmware
       run: |
         cd openwrt
+        echo "=== All built images ==="
+        find bin/targets -name "*cudy*" -type f
         echo "=== All sysupgrade files ==="
         find bin/targets -name "*sysupgrade*" -type f
         echo "=== All factory files ==="
         find bin/targets -name "*factory*" -type f
+        echo "=== All bin files ==="
+        find bin/targets -name "*.bin" -type f
+        echo "=== Device definition info ==="
+        grep -A 50 "cudy_lt400e" target/linux/ramips/image/mt76x8.mk 2>/dev/null || echo "Device definition not found in mt76x8.mk"
 
     - name: Upload firmware artifacts
       uses: actions/upload-artifact@v4
