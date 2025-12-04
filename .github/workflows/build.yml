@@ -56,8 +56,8 @@ jobs:
         CONFIG_TARGET_ramips_mt76x8=y
         CONFIG_TARGET_ramips_mt76x8_DEVICE_cudy_lt400e-v1=y
 
-        # Build sysupgrade image
-        CONFIG_TARGET_ROOTFS_INITRAMFS=y
+        # Build sysupgrade image (no initramfs to save space)
+        CONFIG_TARGET_ROOTFS_INITRAMFS=n
         CONFIG_TARGET_ROOTFS_SQUASHFS=y
 
         # USB support (required for internal modem)
@@ -74,7 +74,7 @@ jobs:
         CONFIG_PACKAGE_kmod-usb-serial-wwan=y
         CONFIG_PACKAGE_kmod-usb-acm=y
 
-        # Modem/LTE packages
+        # Modem/LTE packages (using uqmi - smaller than ModemManager)
         CONFIG_PACKAGE_usb-modeswitch=y
         CONFIG_PACKAGE_uqmi=y
         CONFIG_PACKAGE_comgt=y
@@ -82,47 +82,30 @@ jobs:
         CONFIG_PACKAGE_chat=y
         CONFIG_PACKAGE_kmod-mii=y
 
-        # ModemManager for better modem control
-        CONFIG_PACKAGE_modemmanager=y
-        CONFIG_PACKAGE_luci-proto-modemmanager=y
-
-        # QMI protocol support
+        # QMI protocol support for LuCI
         CONFIG_PACKAGE_luci-proto-qmi=y
 
-        # LuCI web interface
+        # LuCI web interface (minimal)
         CONFIG_PACKAGE_luci=y
-        CONFIG_PACKAGE_luci-ssl=y
-        CONFIG_PACKAGE_luci-app-firewall=y
         CONFIG_PACKAGE_luci-mod-admin-full=y
         CONFIG_PACKAGE_luci-mod-network=y
         CONFIG_PACKAGE_luci-mod-status=y
         CONFIG_PACKAGE_luci-mod-system=y
         CONFIG_PACKAGE_luci-theme-bootstrap=y
 
-        # WireGuard VPN
+        # WireGuard VPN (core only - no LuCI app to save space)
         CONFIG_PACKAGE_wireguard-tools=y
         CONFIG_PACKAGE_kmod-wireguard=y
         CONFIG_PACKAGE_luci-proto-wireguard=y
-        CONFIG_PACKAGE_luci-app-wireguard=y
-        CONFIG_PACKAGE_qrencode=y
 
-        # AT command tools for band locking
-        CONFIG_PACKAGE_picocom=y
+        # AT command tools for band locking (socat is smaller)
         CONFIG_PACKAGE_socat=y
 
-        # Useful utilities
-        CONFIG_PACKAGE_htop=y
+        # Minimal utilities
         CONFIG_PACKAGE_nano=y
-        CONFIG_PACKAGE_curl=y
-        CONFIG_PACKAGE_wget-ssl=y
 
         # SSH access
-        CONFIG_PACKAGE_openssh-sftp-server=y
         CONFIG_PACKAGE_dropbear=y
-
-        # Network diagnostics
-        CONFIG_PACKAGE_tcpdump=y
-        CONFIG_PACKAGE_iperf3=y
         EOF
 
         make defconfig
